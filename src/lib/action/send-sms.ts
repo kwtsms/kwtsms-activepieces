@@ -1,4 +1,4 @@
-// 2026-11-16 +03: Send SMS action (POST /API/send/). Test mode defaults ON so a new flow never sends a real message by accident.
+// Send SMS action (POST /API/send/). Test mode defaults ON so a new flow never sends a real message by accident.
 import { createAction, Property } from '@activepieces/pieces-framework';
 import { createHash } from 'node:crypto';
 import { kwtsmsAuth } from '../auth';
@@ -14,7 +14,6 @@ type SendResponse = {
   'unix-timestamp'?: number;
 };
 
-// 2026-11-17 14:10 +03: classification and audience removed: not in pieces-framework 0.32.0 on npm (int-ap-npm)
 /**
  * What this run already got accepted, kept in the flow store so that a retry sends only the rest.
  * Holds no phone numbers. `pending` is set before each request and stays when the outcome is unknown.

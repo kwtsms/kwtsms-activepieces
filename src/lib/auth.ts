@@ -1,4 +1,4 @@
-// 2026-11-16 +03: kwtSMS connection (API username + password); validated with POST /API/balance/.
+// kwtSMS connection (API username + password); validated with POST /API/balance/.
 import { PieceAuth, Property } from '@activepieces/pieces-framework';
 import { callKwtsms } from './common';
 

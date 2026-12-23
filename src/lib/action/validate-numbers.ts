@@ -1,4 +1,4 @@
-// 2026-11-16 +03: Validate Numbers action (POST /API/validate/): OK / ER (format) / NR (no route) buckets.
+// Validate Numbers action (POST /API/validate/): OK / ER (format) / NR (no route) buckets.
 import { createAction } from '@activepieces/pieces-framework';
 import { kwtsmsAuth } from '../auth';
 import { callKwtsms } from '../common';
@@ -7,7 +7,6 @@ import { kwtsmsProps } from '../common/props';
 
 type ValidateResponse = { mobile?: { OK?: string[]; ER?: string[]; NR?: string[] } };
 
-// 2026-11-17 14:10 +03: classification and audience removed: not in pieces-framework 0.32.0 on npm (int-ap-npm)
 export const kwtsmsValidateNumbers = createAction({
   auth: kwtsmsAuth,
   name: 'validate_numbers',

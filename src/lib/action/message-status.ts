@@ -1,9 +1,8 @@
-// 2026-11-16 +03: Message Status action (POST /API/status/): queue status of a sent message, not a delivery report.
+// Message Status action (POST /API/status/): queue status of a sent message, not a delivery report.
 import { createAction, Property } from '@activepieces/pieces-framework';
 import { kwtsmsAuth } from '../auth';
 import { callKwtsms } from '../common';
 
-// 2026-11-17 14:10 +03: classification and audience removed: not in pieces-framework 0.32.0 on npm (int-ap-npm)
 export const kwtsmsMessageStatus = createAction({
   auth: kwtsmsAuth,
   name: 'message_status',

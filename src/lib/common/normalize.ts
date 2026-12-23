@@ -1,4 +1,4 @@
-// 2026-11-16 +03: pure helpers (no framework imports, unit-testable): phone and message cleaning per kwtSMS API docs.
+// Pure helpers (no framework imports, unit-testable): phone and message cleaning per kwtSMS API docs.
 
 const ARABIC_INDIC_ZERO = 0x0660;
 const PERSIAN_ZERO = 0x06f0;

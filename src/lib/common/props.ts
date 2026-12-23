@@ -1,4 +1,4 @@
-// 2026-11-16 +03: shared props. Why: the sender ID dropdown reads the account's own sender IDs from POST /API/senderid/.
+// Shared props. Why: the sender ID dropdown reads the account's own sender IDs from POST /API/senderid/.
 import { Property } from '@activepieces/pieces-framework';
 import { kwtsmsAuth } from '../auth';
 import { callKwtsms } from './index';

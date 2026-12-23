@@ -1,5 +1,5 @@
-// 2026-11-16 +03: kwtSMS piece (Kuwait SMS gateway, kwtsms.com): send SMS, balance, validate numbers, message status.
-// 2026-11-17 14:10 +03: standalone npm build (Boss 1161, int-ap-npm): PieceCategory from @activepieces/shared, as in pieces-framework 0.32.0 on npm
+// kwtSMS piece (Kuwait SMS gateway, kwtsms.com): send SMS, balance, validate numbers, message status.
+// PieceCategory comes from @activepieces/shared, as in pieces-framework 0.32.0 on npm.
 import { createPiece } from '@activepieces/pieces-framework';
 import { PieceCategory } from '@activepieces/shared';
 import { kwtsmsAuth } from './lib/auth';
@@ -15,7 +15,7 @@ export const kwtsms = createPiece({
   description:
     'Kuwait SMS gateway. Send Arabic and English SMS, check credits, validate numbers and track messages.',
   minimumSupportedRelease: '0.88.2',
-  logoUrl: 'https://cdn.activepieces.com/pieces/kwtsms.png',
+  logoUrl: 'https://www.kwtsms.com/images/android-icon-192x192.png',
   auth: kwtsmsAuth,
   categories: [PieceCategory.COMMUNICATION],
   authors: ['boxlinknet'],

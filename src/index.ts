@@ -15,7 +15,7 @@ export const kwtsms = createPiece({
   description:
     'Kuwait SMS gateway. Send Arabic and English SMS, check credits, validate numbers and track messages.',
   minimumSupportedRelease: '0.88.2',
-  logoUrl: 'https://cdn.activepieces.com/pieces/kwtsms.png',
+  logoUrl: 'https://www.kwtsms.com/images/android-icon-192x192.png',
   auth: kwtsmsAuth,
   categories: [PieceCategory.COMMUNICATION],
   authors: ['boxlinknet'],

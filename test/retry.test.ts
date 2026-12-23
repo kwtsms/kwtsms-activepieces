@@ -85,6 +85,10 @@ describe('retry of the same run', () => {
     ['no result', json({})],
     ['other result', json({ result: 'QUEUED?' })],
     ['JSON null', raw('null', 200)],
+    ['redirect', raw('', 307)],
+    ['redirect with an OK body', json({ result: 'OK', 'msg-id': 'x' }, 308)],
+    ['HTTP 503 error without an ERR code', json({ result: 'ERROR', code: 'busy' }, 503)],
+    ['HTTP 500 with an OK body', json({ result: 'OK', 'msg-id': 'x' }, 500)],
   ])('%s: may be sent, and the retry does not send', async (_name, answer) => {
     const t = setup(numbers(1), [answer]);
     await expect(t.run()).rejects.toThrow(UNKNOWN_SEND);
@@ -229,6 +233,14 @@ describe('store failures', () => {
     t.store.delete.mockImplementation(down);
     await expect(t.run()).resolves.toMatchObject({ result: 'OK' });
   });
+});
+
+it('does not follow a redirect', async () => {
+  const t = setup(numbers(1), []);
+  const spy = vi.fn(async () => new Response(JSON.stringify({ result: 'OK' })));
+  vi.stubGlobal('fetch', spy);
+  await t.run();
+  expect(spy).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ redirect: 'manual' }));
 });
 
 it('pauses 500 ms between batches', async () => {

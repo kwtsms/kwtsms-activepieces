@@ -48,6 +48,8 @@ export async function callKwtsms<T = Record<string, unknown>>(
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ username: creds.username, password: creds.password, ...params }),
+      // A redirect would post the same send, with the password, a second time.
+      redirect: 'manual',
     });
     text = await res.text();
   } catch (e) {
@@ -67,8 +69,10 @@ export async function callKwtsms<T = Record<string, unknown>>(
     throw new Error(`kwtSMS returned HTTP ${res.status} without JSON`);
   }
   const isError = body?.result === 'ERROR' || (!body?.result && /^ERR\d+$/.test(String(body?.code)));
-  // A send counts only with result OK or a kwtSMS error; anything else leaves the outcome open.
-  if (isSend && !isError && body?.result !== 'OK') throw new UnknownSendError();
+  // A send counts only with result OK or a kwtSMS error code; a redirect or a server error of any other kind leaves the outcome open.
+  const refused = isError && (res.status < 500 || /^ERR\d+$/.test(String(body?.code)));
+  const redirected = res.status >= 300 && res.status < 400;
+  if (isSend && (redirected || (!refused && (body?.result !== 'OK' || !res.ok)))) throw new UnknownSendError();
   if (isError || (!isSend && !res.ok)) {
     throw new Error(`${body?.code ?? `HTTP ${res.status}`}: ${body?.description ?? 'kwtSMS error'}`);
   }

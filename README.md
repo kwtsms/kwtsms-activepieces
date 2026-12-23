@@ -35,6 +35,8 @@ No account yet? Sign up free at https://www.kwtsms.com.
 Numbers are cleaned before sending: Arabic-Indic and Persian digits become Latin, `+`, `00`, spaces and other non-digits are removed, duplicates are dropped. Messages have emoji, hidden characters and HTML tags removed.
 
 With **Retry on failure** or **Retry from failed step**, Send SMS sends only to the numbers that kwtSMS has not accepted yet; if kwtSMS did not confirm a send, the retry does not send it again, so check your Sending Queue and Archive first.
+In a loop that continues on failure, a later item with the same numbers as an unconfirmed or partial send is treated as its retry.
+**Retry on latest version** starts a new run and sends to all numbers again.
 
 Turn Test Mode off when you go live. Test messages stay in your Sending Queue and hold their credits until you delete them there.
 

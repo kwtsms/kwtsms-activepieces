@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { kwtsmsSendSms } from '../src/lib/action/send-sms';
 import { UNKNOWN_SEND } from '../src/lib/common';
 
+const EARLIER =
+  'kwtSMS did not confirm an earlier SMS from this step to the same numbers, so nothing was sent now.';
+
 type Answer = (body: Record<string, string>) => Response;
 
 const json = (body: unknown, status = 200): Answer => () =>
@@ -157,6 +160,46 @@ describe('scope of the record', () => {
     await t.run();
     expect(t.sent).toHaveLength(2);
     expect(t.store.put).not.toHaveBeenCalled();
+  });
+});
+
+describe('text that changes between attempts', () => {
+  it('after a partial send, sends only the rest', async () => {
+    const all = numbers(350);
+    const t = setup(all, [ok, refused]);
+    await expect(t.run()).rejects.toThrow('ERR013');
+    t.context.propsValue.message = 'hello 2';
+    await expect(t.run()).resolves.toMatchObject({ numbers: 350 });
+    expect(t.sent[2]).toEqual(all.slice(200));
+    expect(t.sent).toHaveLength(3);
+  });
+
+  it('after an unconfirmed send, sends nothing and says why', async () => {
+    const t = setup(numbers(1), [throws('ECONNRESET')]);
+    await expect(t.run()).rejects.toThrow(UNKNOWN_SEND);
+    t.context.propsValue.message = 'hello 2';
+    await expect(t.run()).rejects.toThrow(EARLIER);
+    await expect(t.run()).rejects.toThrow('Sending Queue and the Archive');
+    expect(t.sent).toHaveLength(1);
+  });
+
+  it('after an unconfirmed retry of the rest, the new text is the unconfirmed one', async () => {
+    const t = setup(numbers(350), [ok, refused, throws('ECONNRESET')]);
+    await expect(t.run()).rejects.toThrow('ERR013');
+    t.context.propsValue.message = 'hello 2';
+    await expect(t.run()).rejects.toThrow(UNKNOWN_SEND);
+    await expect(t.run()).rejects.toThrow(UNKNOWN_SEND);
+    expect(t.sent).toHaveLength(3);
+    expect(t.sent[2]).toEqual(numbers(350).slice(200));
+  });
+
+  it('loop items with different texts all send when each succeeds', async () => {
+    const t = setup(numbers(1), []);
+    for (const message of ['one', 'two', 'three']) {
+      t.context.propsValue.message = message;
+      await t.run();
+    }
+    expect(t.sent).toHaveLength(3);
   });
 });
 

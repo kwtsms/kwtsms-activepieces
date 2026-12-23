@@ -2,7 +2,7 @@
 import { createAction, Property } from '@activepieces/pieces-framework';
 import { createHash } from 'node:crypto';
 import { kwtsmsAuth } from '../auth';
-import { callKwtsms, UnknownSendError } from '../common';
+import { callKwtsms, UNKNOWN_EARLIER_SEND, UnknownSendError } from '../common';
 import { chunkPhones, cleanMessage, normalizePhones } from '../common/normalize';
 import { kwtsmsProps } from '../common/props';
 
@@ -25,7 +25,11 @@ type SendRecord = {
   charged: number;
   balanceAfter?: number;
   pending: boolean;
+  textHash: string;
 };
+
+const shortHash = (value: string): string =>
+  createHash('sha256').update(value).digest('hex').slice(0, 32);
 
 const BATCH_PAUSE_MS = 500; // kwtSMS allows 5 requests per second.
 
@@ -73,11 +77,9 @@ export const kwtsmsSendSms = createAction({
     }
     const testFlag = test === false ? '0' : '1';
 
-    // The key ties the record to this run, step and content; a new run or other content never matches it.
-    const hash = createHash('sha256')
-      .update(JSON.stringify([context.step.name, sender, text, testFlag, phones]))
-      .digest('hex')
-      .slice(0, 32);
+    // The key leaves the text out: a retry evaluates it again, and a time or a new code in it must still match.
+    const hash = shortHash(JSON.stringify([context.step.name, sender, testFlag, phones]));
+    const textHash = shortHash(text);
     const key = `kwtsms/${context.run.id}/${hash}`;
     const store = context.run.id === NO_RUN_ID ? undefined : context.store;
 
@@ -88,6 +90,7 @@ export const kwtsmsSendSms = createAction({
       numbers: 0,
       charged: 0,
       pending: false,
+      textHash,
     };
     const fail = (error: Error): Error =>
       record.sent === 0
@@ -96,8 +99,11 @@ export const kwtsmsSendSms = createAction({
             `${error.message} (${record.sent} of ${phones.length} numbers were already accepted before this error.)`,
           );
     if (record.pending) {
-      throw fail(new UnknownSendError());
+      throw fail(
+        new UnknownSendError(record.textHash === textHash ? undefined : UNKNOWN_EARLIER_SEND),
+      );
     }
+    record.textHash = textHash;
 
     const batches = chunkPhones(phones.slice(record.sent));
     for (const [index, batch] of batches.entries()) {

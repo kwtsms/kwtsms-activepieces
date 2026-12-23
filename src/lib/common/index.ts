@@ -18,10 +18,14 @@ export const UNKNOWN_SEND =
 
 /** Thrown when a send got no usable answer: the SMS may be sent or not. */
 export class UnknownSendError extends Error {
-  constructor() {
-    super(UNKNOWN_SEND);
+  constructor(message = UNKNOWN_SEND) {
+    super(message);
   }
 }
+
+/** For a retry whose text differs from the unconfirmed one, for example a text with the time or a new code. */
+export const UNKNOWN_EARLIER_SEND =
+  'kwtSMS did not confirm an earlier SMS from this step to the same numbers, so nothing was sent now. Check the Sending Queue and the Archive in your kwtSMS account before you send it again.';
 
 /** Connection errors where the request never reached kwtSMS, so a new try is safe. */
 const NOT_CONNECTED = ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ENETUNREACH', 'EHOSTUNREACH'];
